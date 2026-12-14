@@ -14,21 +14,28 @@ if (isset($_POST['dataUrodzenia']) && isset($_POST['nazwaUzytkownika']) && isset
     $haslo = hash('sha256', $_POST['haslo']);
     $plec = $_POST['plec'];
 
-    $sql = "SELECT * FROM uzytkownicy WHERE nazwa_uzytkownika = '$nazwaUzytkownika'";
-    $result = $conn->query($sql);
+    // Prepared statements: user input is never concatenated into SQL
+    $stmt = $conn->prepare("SELECT id FROM uzytkownicy WHERE nazwa_uzytkownika = ?");
+    $stmt->bind_param('s', $nazwaUzytkownika);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
     if ($result->num_rows > 0) {
-        header("Location: ../rejestracja.php?status=istnieje&nick=" . $nazwaUzytkownika);
+        header("Location: ../rejestracja.php?status=istnieje&nick=" . urlencode($nazwaUzytkownika));
+        exit();
     } else {
-        $sql = "INSERT INTO uzytkownicy (nazwa_uzytkownika, haslo, data_urodzenia, plec) VALUES ('$nazwaUzytkownika', '$haslo', '$dataUrodzenia', '$plec')";
+        $stmt = $conn->prepare("INSERT INTO uzytkownicy (nazwa_uzytkownika, haslo, data_urodzenia, plec) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param('ssss', $nazwaUzytkownika, $haslo, $dataUrodzenia, $plec);
 
-        if ($conn->query($sql) === TRUE) {
+        if ($stmt->execute()) {
             $_SESSION['zarejestrowany'] = true;
             $_SESSION['uzytkownik'] = $nazwaUzytkownika; // zapisanie nazwy użytkownika do sesji
             header("Location: ../main.php");
             exit();
         } else {
-            echo "Błąd: " . $sql . "<br>" . $conn->error;
+            // Do not show the SQL query or database error to the user
+            error_log('Rejestracja: ' . $stmt->error);
+            echo "Błąd: nie udało się utworzyć konta.";
         }
     }
 
