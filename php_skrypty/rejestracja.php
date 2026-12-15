@@ -11,7 +11,7 @@ if (isset($_POST['dataUrodzenia']) && isset($_POST['nazwaUzytkownika']) && isset
 
     $dataUrodzenia = $_POST['dataUrodzenia'];
     $nazwaUzytkownika = $_POST['nazwaUzytkownika'];
-    $haslo = hash('sha256', $_POST['haslo']);
+    $haslo = password_hash($_POST['haslo'], PASSWORD_DEFAULT); // bcrypt with a random salt
     $plec = $_POST['plec'];
 
     // Prepared statements: user input is never concatenated into SQL
