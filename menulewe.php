@@ -14,7 +14,7 @@
 <body>
 <div id="lewe-menu">
   <div id="uzytkownik2">
-    <h1><?php echo $_SESSION['uzytkownik']; ?></h1>
+    <h1><?php echo htmlspecialchars($_SESSION['uzytkownik'], ENT_QUOTES, 'UTF-8'); ?></h1>
     <hr>
   </div>
   <ul id="lewa-nav">

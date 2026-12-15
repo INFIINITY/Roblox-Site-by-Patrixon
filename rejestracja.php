@@ -50,8 +50,10 @@ if (isset($_SESSION['zalogowany']) || isset($_SESSION['zarejestrowany'])) {
         <?php
             if (isset($_GET['status'])) {
                 if ($_GET['status'] === 'istnieje') {
-                    $nick = $_GET['nick'];
-                    echo '<script>pokazPowiadomienie("Błąd", "Osoba z Nickiem <b>' . $nick . '</b> już istnieje.")</script>';
+                    // Escape for HTML (the message is inserted as HTML) and encode safely for JavaScript
+                    $nick = htmlspecialchars($_GET['nick'] ?? '', ENT_QUOTES, 'UTF-8');
+                    $tresc = json_encode('Osoba z Nickiem <b>' . $nick . '</b> już istnieje.', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+                    echo '<script>pokazPowiadomienie("Błąd", ' . $tresc . ')</script>';
                 } elseif ($_GET['status'] === 'dodano') {
                     echo '<script>pokazPowiadomienie("Sukces", "Konto zostało utworzone.")</script>';
                 }
